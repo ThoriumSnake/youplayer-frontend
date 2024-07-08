@@ -11,9 +11,7 @@ const corsOptions = {
     methods: 'GET,POST',
 }
 
-app.use(cors(corsOptions))
-
-
+app.use(cors(corsOptions));
 
 const youtube = await Innertube.create({ cache: new UniversalCache(false) });
 
