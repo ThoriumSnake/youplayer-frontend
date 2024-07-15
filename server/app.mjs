@@ -25,13 +25,13 @@ app.get("/playlist/:id", async (request, response) => {
     let continuation = playlist.has_continuation ? await playlist.getContinuation() : null;
     if (continuation != null) {
         items = items.concat(continuation.items);
-    }
 
-    //Checking for subsequent continuations
-    while (continuation.has_continuation) {
-        continuation = await continuation.getContinuation();
-        let contItems = continuation.items;
-        items = items.concat(contItems);
+        //Checking for subsequent continuations
+        while (continuation.has_continuation) {
+            continuation = await continuation.getContinuation();
+            let contItems = continuation.items;
+            items = items.concat(contItems);
+        }
     }
 
     //NOTE - Playlist length may be inconsistent with the actual array of items, as some videos may have been removed by yt or user
