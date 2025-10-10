@@ -66,11 +66,11 @@ const searchedVideos = computed(() => {
 
 <style scoped>
 #container {
-    width: 28vw;
+    width: 33vw;
     height: 100vh;
     border-left: solid 1px rgb(255 255 255 / 40%);
 }
 .vids {
-    width: 28vw;
+    width: 33vw;
 }
 </style>
