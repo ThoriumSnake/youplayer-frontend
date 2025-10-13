@@ -1,6 +1,7 @@
 <script setup>
 import PhShuffleSimpleLight from "~icons/ph/shuffle-simple-light";
 import CarbonRepeat from "~icons/carbon/repeat";
+import CarbonRepeatOne from "~icons/carbon/repeat-one";
 import EpRefresh from "~icons/ep/refresh";
 import { ref } from "vue";
 
@@ -19,7 +20,7 @@ let selectedSort = defineModel("selected-sort", {
     default: "default",
 });
 let searchText = defineModel("search-text", { type: String, required: true });
-let loopState = ref(LoopState.NoLoop);
+let loopState = defineModel("loop-state", { type: Number, required: true });
 
 //TODO Add a shortcut key for search box
 </script>
@@ -35,16 +36,23 @@ let loopState = ref(LoopState.NoLoop);
             />
 
             <div class="button-cont">
-                <button class="repeat">
-                    <CarbonRepeat class="icon"></CarbonRepeat>
+                <button class="repeat" @click="loopState = (loopState + 1) % 3">
+                    <CarbonRepeatOne
+                        class="icon button-on"
+                        v-if="loopState == LoopState.LoopVideo"
+                    ></CarbonRepeatOne>
+                    <CarbonRepeat
+                        class="icon"
+                        v-else
+                        :class="{ 'loop-off': loopState == 0, 'button-on': loopState == 1 }"
+                    ></CarbonRepeat>
                 </button>
 
-                <button
-                    @click="shuffleOn = !shuffleOn"
-                    class="shuffle"
-                    :class="{ 'shuffle-on': shuffleOn, 'shuffle-off': !shuffleOn }"
-                >
-                    <PhShuffleSimpleLight class="icon"></PhShuffleSimpleLight>
+                <button @click="shuffleOn = !shuffleOn" class="shuffle">
+                    <PhShuffleSimpleLight
+                        class="icon"
+                        :class="{ 'button-on': shuffleOn, 'shuffle-off': !shuffleOn }"
+                    ></PhShuffleSimpleLight>
                 </button>
             </div>
 
@@ -101,10 +109,11 @@ button {
     display: flex;
     align-items: center;
 }
+
 .shuffle .icon {
     margin-left: 0.5rem;
 }
-.shuffle-on .icon {
+.button-on {
     color: #dd0033;
 }
 

@@ -5,7 +5,14 @@ import PlaylistControls from "./PlaylistControls.vue";
 
 import fuzzysort from "fuzzysort";
 
-import { sortedVideos, selectedSort, changeVideo, randomizeList } from "./playlist";
+import {
+    sortedVideos,
+    selectedSort,
+    changeVideo,
+    randomizeList,
+    shuffleOn,
+    loopState,
+} from "./playlist";
 
 //This is meant to be purely for UI, so for example the searched videos order shouldnt affect the next video being played
 
@@ -49,6 +56,7 @@ const searchedVideos = computed(() => {
             v-model:selected-sort="selectedSort"
             v-model:shuffle-on="shuffleOn"
             v-model:search-text="searchText"
+            v-model:loop-state="loopState"
             @randomize-list="randomizeList()"
         ></PlaylistControls>
 
