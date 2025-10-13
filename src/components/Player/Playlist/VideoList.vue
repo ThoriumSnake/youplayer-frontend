@@ -7,8 +7,8 @@ import { ref, watch } from "vue";
 //Props are already reactive
 const props = defineProps({
     videos: Array,
-    containerHeight: { type: String, required: true },
-    videosInView: { type: Number, required: true },
+    containerHeight: { type: String, required: true, default: "90vh" },
+    videosInView: { type: Number, required: true, default: 6 },
 });
 
 let scrollToTop = ref(false);
