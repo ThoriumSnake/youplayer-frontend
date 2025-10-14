@@ -8,6 +8,7 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    Comments: typeof import('./src/components/Player/Comments/Comments.vue')['default']
     PlayerFrame: typeof import('./src/components/Player/PlayerFrame/PlayerFrame.vue')['default']
     Playlist: typeof import('./src/components/Player/Playlist/Playlist.vue')['default']
     PlaylistControls: typeof import('./src/components/Player/Playlist/PlaylistControls.vue')['default']

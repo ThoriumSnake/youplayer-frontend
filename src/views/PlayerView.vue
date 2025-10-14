@@ -3,6 +3,8 @@ import Player from "@/components/Player/PlayerFrame/PlayerFrame.vue";
 // import PlayerBackground from "@/components/Player/PlayerBackground/PlayerBackground.vue";
 // import PlayerControls from "@/components/Player/PlayerControls/PlayerControls.vue";
 import Playlist from "@/components/Player/Playlist/Playlist.vue";
+import Comments from "@/components/Player/Comments/Comments.vue";
+
 import { ref } from "vue";
 
 let videoMode = ref(true);
@@ -11,9 +13,12 @@ let videoMode = ref(true);
 <template>
     <div class="container">
         <div class="player-cont">
-            <Player v-show="videoMode"></Player>
-            <!-- <PlayerBackground v-if="!videoMode"></PlayerBackground> -->
-            <!-- <PlayerControls></PlayerControls> -->
+            <div class="frame-cont">
+                <Player v-show="videoMode"></Player>
+                <!-- <PlayerBackground v-if="!videoMode"></PlayerBackground> -->
+                <!-- <PlayerControls></PlayerControls> -->
+            </div>
+            <Comments></Comments>
         </div>
         <Playlist class="playlist"></Playlist>
     </div>
@@ -22,6 +27,7 @@ let videoMode = ref(true);
 <style scoped>
 .container {
     display: flex;
+    /* flex-wrap: wrap; */
     flex-direction: row;
     justify-content: end;
 }
@@ -29,8 +35,13 @@ let videoMode = ref(true);
 .player-cont {
     display: flex;
     flex-direction: column;
-    width: 100%;
+}
 
-    justify-content: space-between;
+.frame-cont {
+    /* display: flex; */
+    /* flex-direction: column; */
+    /* width: 100%; */
+    /**/
+    /* justify-content: space-between; */
 }
 </style>
