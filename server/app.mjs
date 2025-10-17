@@ -1,19 +1,19 @@
 import express from "express";
-import createServer from "http";
+import http from "http";
+import { WebSocketServer } from "ws";
 
 import { Innertube, UniversalCache } from "youtubei.js";
 import "express-async-errors";
 import cors from "cors";
 
-import { InnertubeError } from "./node_modules/youtubei.js/dist/src/utils/Utils.js";
-
-console.log(InnertubeError);
-
 // import { Log } from "youtubei.js";
 // Log.setLevel(Log.Level.DEBUG);
 
 const app = express();
-export { app };
+
+var server = http.createServer(app);
+const wss = new WebSocketServer({ server });
+export { app, server };
 
 const corsOptions = {
     origin: "http://localhost:5173", // Allow only this origin
@@ -110,4 +110,17 @@ app.get("/comments_next", async (request, response) => {
     let comments = await youtube.getComments(videoId, "TOP_COMMENTS", lastCommentId);
     console.log(comments);
     response.json(comments);
+});
+
+wss.on("connection", (ws) => {
+    console.log("Client connected via WebSocket!");
+
+    ws.send("Welcome! You’re connected through WebSocket 🧠");
+
+    ws.on("message", (msg) => {
+        console.log("Received:", msg.toString());
+        ws.send(`Echo: ${msg}`);
+    });
+
+    ws.on("close", () => console.log("Client disconnected"));
 });
