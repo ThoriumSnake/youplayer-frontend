@@ -19,11 +19,16 @@
     "morgan": "~1.9.1",
     "nodemon": "^3.0.1",
     "pug": "2.0.0-beta11",
-    "youtubei.js": "^10.0.0"
+    "ws": "^8.18.3",
+    "youtubei.js": "^15.1.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.5.0",
     "eslint": "^9.5.0",
-    "globals": "^15.6.0"
+    "globals": "^15.6.0",
+    "prettier": "3.6.2"
+  },
+  "optionalDependencies": {
+    "bufferutil": "^4.0.9"
   }
 }
