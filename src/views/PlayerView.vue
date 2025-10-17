@@ -35,6 +35,7 @@ let videoMode = ref(true);
 .player-cont {
     display: flex;
     flex-direction: column;
+    overflow: scroll;
 }
 
 .frame-cont {

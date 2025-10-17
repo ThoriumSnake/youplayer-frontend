@@ -15,12 +15,7 @@ watch(currentVideo, async (newVideo) => {
 </script>
 
 <template>
-    <ScrollList
-        class="container"
-        :horizontal-scrolling="false"
-        :scroll-speed="300"
-        v-model="scrollToTop"
-    >
+    <ol class="container" :horizontal-scrolling="false" :scroll-speed="200">
         <!-- Using v-bind to specify this is a JS expression rather than a string -->
         <div
             class="style-cont"
@@ -34,18 +29,15 @@ watch(currentVideo, async (newVideo) => {
                 </div>
             </article>
         </div>
-    </ScrollList>
+
 </template>
 
 <style scoped>
 .container {
-    /* height: 100vh; */
-    /* overflow: scroll; */
-    /* max-width: 30vw; */
     flex-wrap: wrap;
     margin: 0;
-    overflow: scroll;
-    height: 100vh;
+    /* This is a total hack to get it to scroll (since this is not the last element in the document lmao) */
+    height: 0;
 }
 
 .style-cont {
