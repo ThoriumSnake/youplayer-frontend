@@ -2,15 +2,33 @@
 import ScrollList from "@/components/ScrollList/ScrollList.vue";
 import { ref, watch } from "vue";
 
-import { getVideoComments } from "@/services/youtuberequests";
+import { getVideoComments, getCommentsContinuation } from "@/services/youtuberequests";
 import { currentVideo } from "../Playlist/playlist";
 
 let comments = ref([]);
+let comment_header = ref({});
+let lastCommentId = null;
 
 watch(currentVideo, async (newVideo) => {
-    let request = await getVideoComments(newVideo.id);
+    let request = await getVideoComments(newVideo.id, "TOP_COMMENTS");
     comments.value = request.contents;
+    comment_header = request.header;
     console.log(comments.value);
+
+    lastCommentId = request.contents.at(-1).comment.comment_id;
+    console.log(lastCommentId);
+});
+
+async function loadCommentsContinuation() {
+    if (!lastCommentId) return;
+
+    let continuation = await getCommentsContinuation(currentVideo.value.id, lastCommentId);
+    console.log(continuation);
+
+    comments.value = comments.value.concat(continuation.contents);
+    console.log(comments);
+}
+
 });
 </script>
 
@@ -30,6 +48,8 @@ watch(currentVideo, async (newVideo) => {
             </article>
         </div>
 
+        <button v-if="lastCommentId" @click="loadCommentsContinuation">Load more comments</button>
+    </ol>
 </template>
 
 <style scoped>

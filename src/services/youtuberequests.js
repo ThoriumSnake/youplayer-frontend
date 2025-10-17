@@ -21,9 +21,6 @@ export async function getPlaylistInfo(id) {
         let request = await fetch(`${SERVER_URL}/playlistinfo/${id}`);
         if (request.ok) return await request.json();
 
-        let bodyMessage = await request.text();
-        if (bodyMessage) throw new Error(bodyMessage);
-
         throw new Error(
             `Playlist information request returned ${request.status} ${request.statusText}`,
         );
@@ -34,16 +31,39 @@ export async function getPlaylistInfo(id) {
     }
 }
 
-export async function getVideoComments(id, sort_by) {
+export async function getVideoComments(videoId, sort_by) {
     try {
-        let request = await fetch(`${SERVER_URL}/video_comments/${id}`);
+        let request = await fetch(
+            `${SERVER_URL}/video_comments/${videoId}?` +
+                new URLSearchParams({
+                    sort: sort_by,
+                }).toString(),
+        );
         if (request.ok) return await request.json();
 
-        let bodyMessage = await request.text();
-        if (bodyMessage) throw new Error(bodyMessage);
+        throw new Error(
+            `Request for comments from ${videoId} returned ${request.status} ${request.statusText}`,
+        );
+    } catch (error) {
+        if (error instanceof TypeError)
+            alert(`The server is not on, genius (Or your internet sucks rn): ${error}`);
+        else throw error;
+    }
+}
+
+export async function getCommentsContinuation(videoId, lastCommentId) {
+    try {
+        let request = await fetch(
+            `${SERVER_URL}/comments_next?` +
+                new URLSearchParams({
+                    video_id: videoId,
+                    comment_id: lastCommentId,
+                }).toString(),
+        );
+        if (request.ok) return await request.json();
 
         throw new Error(
-            `Request for comments from ${id} returned ${request.status} ${request.statusText}`,
+            `Request for comments from ${videoId} returned ${request.status} ${request.statusText}`,
         );
     } catch (error) {
         if (error instanceof TypeError)
