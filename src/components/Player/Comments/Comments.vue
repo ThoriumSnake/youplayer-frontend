@@ -2,33 +2,21 @@
 import ScrollList from "@/components/ScrollList/ScrollList.vue";
 import { ref, watch } from "vue";
 
-import { openCommentsSocket, comments } from "@/services/commentssocket";
+import {
+    openCommentsSocket,
+    closeCommentsSocket,
+    comments,
+    canGetContinuation,
+    loadContinuation,
+} from "@/services/commentssocket";
 import { currentVideo } from "../Playlist/playlist";
 
 //Open new socket for comments when video changes
 //Total hack, i hate youtubei and i hate sockets
 watch(currentVideo, (newVideo) => {
+    closeCommentsSocket();
     openCommentsSocket(newVideo.id, "TOP_COMMENTS");
 });
-
-// watch(comments, (newComments) => {
-//     comments.value = comments.contents;
-//     comment_header = comments.header;
-//     console.log(comments.value);
-//
-//     lastCommentId = comments.contents.at(-1).comment.comment_id;
-//     console.log(lastCommentId);
-// });
-
-async function loadCommentsContinuation() {
-    if (!lastCommentId) return;
-
-    let continuation = await getCommentsContinuation(currentVideo.value.id, lastCommentId);
-    console.log(continuation);
-
-    comments.value = comments.value.concat(continuation.contents);
-    console.log(comments);
-}
 </script>
 
 <template>
@@ -47,7 +35,7 @@ async function loadCommentsContinuation() {
             </article>
         </div>
 
-        <button v-if="lastCommentId" @click="loadCommentsContinuation">Load more comments</button>
+        <button v-if="canGetContinuation" @click="loadContinuation">Load more comments</button>
     </ol>
 </template>
 
