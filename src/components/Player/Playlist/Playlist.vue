@@ -76,7 +76,7 @@ const searchedVideos = computed(() => {
 #container {
     width: 33vw;
     height: 100vh;
-    border-left: solid 1px rgb(255 255 255 / 40%);
+    border-left: solid 1px rgb(255 255 255 / 10%);
 }
 .vids {
     width: 33vw;
