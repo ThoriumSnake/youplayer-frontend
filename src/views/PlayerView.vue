@@ -4,6 +4,7 @@ import Player from "@/components/Player/PlayerFrame/PlayerFrame.vue";
 // import PlayerControls from "@/components/Player/PlayerControls/PlayerControls.vue";
 import Playlist from "@/components/Player/Playlist/Playlist.vue";
 import Comments from "@/components/Player/Comments/Comments.vue";
+import MainSidebar from "@/components/MainSidebar/MainSidebar.vue";
 
 import { ref } from "vue";
 
@@ -12,6 +13,7 @@ let videoMode = ref(true);
 
 <template>
     <div class="container">
+        <MainSidebar></MainSidebar>
         <div class="player-cont">
             <div class="frame-cont">
                 <Player v-show="videoMode"></Player>
