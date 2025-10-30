@@ -1,14 +1,21 @@
 <script setup>
 import FlowbitePlusOutline from "~icons/flowbite/plus-outline?width=24px&height=24px";
+import Popup from "../Popup/Popup.vue";
+import { ref } from "vue";
+
+let open = ref(false);
+
 function addPlaylist() {}
 </script>
 
 <template>
     <div class="sidebar-cont">
-        <button @click="addPlaylist" class="button-cont">
+        <button @click="open = true" class="button-cont">
             <FlowbitePlusOutline class="icon"></FlowbitePlusOutline>
             <span class="add">Add playlist</span>
         </button>
+
+        <Popup v-model="open" height="50vh" width="28vw" class="popup"></Popup>
     </div>
 </template>
 
@@ -20,6 +27,11 @@ function addPlaylist() {}
     border-right: 1px solid rgb(255 255 255 / 5%);
 
     align-items: center;
+}
+
+.popup {
+    position: relative;
+    left: 100%;
 }
 
 .button-cont {

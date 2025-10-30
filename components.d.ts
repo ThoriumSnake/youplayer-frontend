@@ -13,6 +13,7 @@ declare module 'vue' {
     PlayerFrame: typeof import('./src/components/Player/PlayerFrame/PlayerFrame.vue')['default']
     Playlist: typeof import('./src/components/Player/Playlist/Playlist.vue')['default']
     PlaylistControls: typeof import('./src/components/Player/Playlist/PlaylistControls.vue')['default']
+    Popup: typeof import('./src/components/Popup/Popup.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     ScrollList: typeof import('./src/components/ScrollList/ScrollList.vue')['default']
