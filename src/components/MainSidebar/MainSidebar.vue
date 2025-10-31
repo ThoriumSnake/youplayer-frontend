@@ -4,8 +4,49 @@ import Popup from "../Popup/Popup.vue";
 import { ref } from "vue";
 
 let open = ref(false);
+let input = defineModel();
 
-function addPlaylist() {}
+let playlists = ref([]);
+if (!localStorage.getItem("playlists"))
+    localStorage.setItem("playlists", JSON.stringify(playlists.value));
+playlists.value = JSON.parse(localStorage.getItem("playlists"));
+
+let errors = ref([]);
+
+function addPlaylist() {
+    errors.value = [];
+
+    if (!isValidUrl()) return;
+    let url = new URL(input.value);
+    let id = url.searchParams.get("list");
+
+    let storage = localStorage.getItem("playlists");
+    if (storage) playlists.value = JSON.parse(storage);
+
+    if (playlists.value.includes(id)) {
+        errors.value.push("Playlist was already added");
+        return;
+    }
+
+    playlists.value.push(id);
+    localStorage.setItem("playlists", JSON.stringify(playlists.value));
+}
+
+function isValidUrl() {
+    let url;
+    try {
+        console.log(input.value);
+        url = new URL(input.value);
+        if (!url.searchParams.get("list")) {
+            errors.value.push("URL doesn't have a youtube playlist ID");
+            return false;
+        }
+    } catch (error) {
+        if (error instanceof TypeError) errors.value.push("URL is not valid");
+        return false;
+    }
+    return true;
+}
 </script>
 
 <template>
@@ -15,7 +56,20 @@ function addPlaylist() {}
             <span class="add">Add playlist</span>
         </button>
 
-        <Popup v-model="open" height="50vh" width="28vw" class="popup"></Popup>
+        <Popup v-model="open" height="50vh" width="28vw" class="popup">
+            <h2>Add a playlist</h2>
+            <input v-model.trim="input" placeholder="Paste playlist URL" />
+            <button @click="addPlaylist">Add playlist</button>
+            <ul>
+                <li v-for="error in errors" class="error">{{ error }}</li>
+            </ul>
+        </Popup>
+
+        <ul>
+            <li v-for="playlist in playlists">
+                {{ playlist }}
+            </li>
+        </ul>
     </div>
 </template>
 
@@ -30,8 +84,7 @@ function addPlaylist() {}
 }
 
 .popup {
-    position: relative;
-    left: 100%;
+    left: 15%;
 }
 
 .button-cont {
@@ -65,5 +118,9 @@ function addPlaylist() {}
     color: white;
 
     cursor: pointer;
+}
+
+.error {
+    color: red;
 }
 </style>
