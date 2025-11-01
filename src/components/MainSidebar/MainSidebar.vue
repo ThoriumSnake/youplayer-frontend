@@ -1,19 +1,31 @@
 <script setup>
 import FlowbitePlusOutline from "~icons/flowbite/plus-outline?width=24px&height=24px";
 import Popup from "../Popup/Popup.vue";
+
+import { getPlaylistInfo } from "@/services/youtuberequests";
 import { ref } from "vue";
 
 let open = ref(false);
 let input = defineModel();
 
-let playlists = ref([]);
+let playlistIds = ref([]);
 if (!localStorage.getItem("playlists"))
-    localStorage.setItem("playlists", JSON.stringify(playlists.value));
-playlists.value = JSON.parse(localStorage.getItem("playlists"));
+    localStorage.setItem("playlists", JSON.stringify(playlistIds.value));
+playlistIds.value = JSON.parse(localStorage.getItem("playlists"));
 
 let errors = ref([]);
 
-function addPlaylist() {
+let playlistsInfo = ref([]);
+playlistIds.value.forEach(async (id) => {
+    playlistsInfo.value.push(await getPlaylistInfo(id));
+});
+console.log(playlistsInfo.value);
+
+//TODO Add errors if url is not valid
+//TODO Add errors if id is already in list
+//DONE Fix popup pushing items down (absolute??)
+//TODO Add images and playlist names
+async function addPlaylist() {
     errors.value = [];
 
     if (!isValidUrl()) return;
@@ -21,15 +33,16 @@ function addPlaylist() {
     let id = url.searchParams.get("list");
 
     let storage = localStorage.getItem("playlists");
-    if (storage) playlists.value = JSON.parse(storage);
+    if (storage) playlistIds.value = JSON.parse(storage);
 
-    if (playlists.value.includes(id)) {
+    if (playlistIds.value.includes(id)) {
         errors.value.push("Playlist was already added");
         return;
     }
 
-    playlists.value.push(id);
-    localStorage.setItem("playlists", JSON.stringify(playlists.value));
+    playlistIds.value.push(id);
+    playlistsInfo.value.push(await getPlaylistInfo(id));
+    localStorage.setItem("playlists", JSON.stringify(playlistIds.value));
 }
 
 function isValidUrl() {
@@ -58,16 +71,24 @@ function isValidUrl() {
 
         <Popup v-model="open" height="50vh" width="28vw" class="popup">
             <h2>Add a playlist</h2>
-            <input v-model.trim="input" placeholder="Paste playlist URL" />
+            <input
+                @click="$event.target.select()"
+                v-model.trim="input"
+                placeholder="Paste playlist URL"
+            />
             <button @click="addPlaylist">Add playlist</button>
             <ul>
                 <li v-for="error in errors" class="error">{{ error }}</li>
             </ul>
         </Popup>
 
-        <ul>
-            <li v-for="playlist in playlists">
-                {{ playlist }}
+        <ul class="playlists">
+            <li class="pl-container" v-for="playlist in playlistsInfo">
+                <img class="thumb" :src="playlist.thumbnails[0].url" />
+                <div class="pl-text">
+                    <h2 class="title">{{ playlist.title }}</h2>
+                    <p class="author">{{ playlist.author.name }}</p>
+                </div>
             </li>
         </ul>
     </div>
@@ -77,7 +98,8 @@ function isValidUrl() {
 .sidebar-cont {
     display: flex;
     flex-direction: column;
-    min-width: 15vw;
+    min-width: 13vw;
+    max-width: 13vw;
     border-right: 1px solid rgb(255 255 255 / 5%);
 
     align-items: center;
@@ -122,5 +144,38 @@ function isValidUrl() {
 
 .error {
     color: red;
+}
+
+.playlists {
+    list-style: none;
+    margin-top: 1rem;
+    padding: 0;
+}
+
+.pl-container {
+    padding-left: 1rem;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1rem;
+}
+.pl-container:hover .pl-text {
+    background-color: #ff0033;
+}
+
+.pl-text {
+    max-width: 90%;
+    padding-left: 0.3rem;
+}
+.pl-text:hover {
+}
+
+.thumb {
+    max-width: 90%;
+}
+
+.title {
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: white;
 }
 </style>
