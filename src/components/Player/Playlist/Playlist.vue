@@ -14,8 +14,6 @@ import {
     loopState,
 } from "./playlist";
 
-//This is meant to be purely for UI, so for example the searched videos order shouldnt affect the next video being played
-
 //-------------UI Vars-------------
 let searchText = ref("");
 let panelIsVisible = ref(false);
@@ -30,6 +28,7 @@ watch(searchText, () => {
     }, 50);
 });
 
+//This is meant to be purely for UI, so for example the searched videos order shouldnt affect the next video being played
 const searchedVideos = computed(() => {
     if (sortedVideos.value.length < 1) return sortedVideos.value;
     if (!debouncedSearch.value) return sortedVideos.value;
