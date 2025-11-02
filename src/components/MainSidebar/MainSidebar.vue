@@ -19,7 +19,8 @@ let playlistsInfo = ref([]);
 //NOTE  Accessing by index instead of pushing because forEach doesn't wait for promises to end
 //https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises#composition
 playlistIds.value.forEach(async (id, index) => {
-    playlistsInfo.value[index] = await getPlaylistInfo(id);
+    playlistsInfo.value[index] = { data: null, id: id };
+    playlistsInfo.value[index].data = await getPlaylistInfo(id);
 });
 
 console.log(playlistsInfo.value);
@@ -79,15 +80,16 @@ function isValidUrl() {
         </Popup>
 
         <ul class="playlists">
-            <li class="pl-container" v-for="playlist in playlistsInfo">
-                <template v-if="playlist">
+            <li class="pl-container" v-for="playlist in playlistsInfo" :key="playlist.id">
+                <!-- Using template to skip rendering if the playlist's promise isn't done yet -->
+                <template v-if="playlist.data">
                     <div
                         class="thumb"
-                        :style="{ backgroundImage: 'url(' + playlist.thumbnails[0].url + ')' }"
+                        :style="{ backgroundImage: 'url(' + playlist.data.thumbnails[0].url + ')' }"
                     ></div>
                     <div class="pl-text">
-                        <h2 class="title">{{ playlist.title }}</h2>
-                        <p class="author">{{ playlist.author.name }}</p>
+                        <h2 class="title">{{ playlist.data.title }}</h2>
+                        <p class="author">{{ playlist.data.author.name }}</p>
                     </div></template
                 >
             </li>
