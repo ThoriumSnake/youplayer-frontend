@@ -16,7 +16,6 @@ import {
 
 //-------------UI Vars-------------
 let searchText = ref("");
-let panelIsVisible = ref(false);
 
 //------------------Searching------------------
 let debouncedSearch = ref("");
