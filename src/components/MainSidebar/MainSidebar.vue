@@ -7,18 +7,19 @@ import { ref } from "vue";
 
 let open = ref(false);
 let input = defineModel();
+let errors = ref([]);
 
+//Initial localstorage fetch for displaying
 let playlistIds = ref([]);
 if (!localStorage.getItem("playlists"))
     localStorage.setItem("playlists", JSON.stringify(playlistIds.value));
 playlistIds.value = JSON.parse(localStorage.getItem("playlists"));
 
-let errors = ref([]);
-
 let playlistsInfo = ref([]);
 playlistIds.value.forEach(async (id) => {
     playlistsInfo.value.push(await getPlaylistInfo(id));
 });
+
 console.log(playlistsInfo.value);
 
 //TODO Add errors if url is not valid
@@ -31,7 +32,6 @@ async function addPlaylist() {
     if (!isValidUrl()) return;
     let url = new URL(input.value);
     let id = url.searchParams.get("list");
-
 
     if (playlistIds.value.includes(id)) {
         errors.value.push("Playlist was already added");
