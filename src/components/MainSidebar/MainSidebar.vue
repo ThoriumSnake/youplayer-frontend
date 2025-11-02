@@ -22,10 +22,6 @@ playlistIds.value.forEach(async (id) => {
 
 console.log(playlistsInfo.value);
 
-//TODO Add errors if url is not valid
-//TODO Add errors if id is already in list
-//DONE Fix popup pushing items down (absolute??)
-//TODO Add images and playlist names
 async function addPlaylist() {
     errors.value = [];
 
