@@ -16,8 +16,10 @@ if (!localStorage.getItem("playlists"))
 playlistIds.value = JSON.parse(localStorage.getItem("playlists"));
 
 let playlistsInfo = ref([]);
-playlistIds.value.forEach(async (id) => {
-    playlistsInfo.value.push(await getPlaylistInfo(id));
+//NOTE  Accessing by index instead of pushing because forEach doesn't wait for promises to end
+//https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises#composition
+playlistIds.value.forEach(async (id, index) => {
+    playlistsInfo.value[index] = await getPlaylistInfo(id);
 });
 
 console.log(playlistsInfo.value);
@@ -78,11 +80,16 @@ function isValidUrl() {
 
         <ul class="playlists">
             <li class="pl-container" v-for="playlist in playlistsInfo">
-                <img class="thumb" :src="playlist.thumbnails[0].url" />
-                <div class="pl-text">
-                    <h2 class="title">{{ playlist.title }}</h2>
-                    <p class="author">{{ playlist.author.name }}</p>
-                </div>
+                <template v-if="playlist">
+                    <div
+                        class="thumb"
+                        :style="{ backgroundImage: 'url(' + playlist.thumbnails[0].url + ')' }"
+                    ></div>
+                    <div class="pl-text">
+                        <h2 class="title">{{ playlist.title }}</h2>
+                        <p class="author">{{ playlist.author.name }}</p>
+                    </div></template
+                >
             </li>
         </ul>
     </div>
