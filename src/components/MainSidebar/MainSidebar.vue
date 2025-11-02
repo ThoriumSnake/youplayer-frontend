@@ -32,8 +32,6 @@ async function addPlaylist() {
     let url = new URL(input.value);
     let id = url.searchParams.get("list");
 
-    let storage = localStorage.getItem("playlists");
-    if (storage) playlistIds.value = JSON.parse(storage);
 
     if (playlistIds.value.includes(id)) {
         errors.value.push("Playlist was already added");
