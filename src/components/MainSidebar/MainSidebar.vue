@@ -153,6 +153,10 @@ function isValidUrl() {
     list-style: none;
     margin-top: 1rem;
     padding: 0;
+    min-width: 100%;
+
+    max-height: 100vh;
+    overflow: auto;
 }
 
 .pl-container {
@@ -160,18 +164,24 @@ function isValidUrl() {
     display: flex;
     flex-direction: column;
     margin-bottom: 1rem;
-    cursor: pointer;
+    align-items: center;
 }
 
 .pl-text {
-    max-width: 95%;
-    padding: 0.3rem 0.5rem 0.5rem 0.5rem;
+    min-width: 90%;
+    max-width: 90%;
+    /* padding: 0.3rem 0.5rem 0.5rem 0.5rem; */
     margin-top: 0.3rem;
+    text-align: start;
 }
 .title {
     font-size: 0.9rem;
     font-weight: bold;
     color: white;
+    cursor: pointer;
+}
+.title:hover {
+    color: #c3c3c3;
 }
 .author {
     font-size: 0.8rem;
@@ -179,62 +189,16 @@ function isValidUrl() {
 
 .thumb {
     max-width: 90%;
-    border-radius: 1rem;
-    margin-left: 0.5rem;
+    min-width: 90%;
+    /* Weird ahh aspect ratio, it's basically 16/9 */
+    aspect-ratio: 84 / 47;
+    background-size: cover;
+    border-radius: 0.5rem;
+    cursor: pointer;
 }
-
-/* Animation stuff */
-.pl-container {
-    --text-anim-duration: 0.2s;
-    --text-anim-return: 0.25s;
-}
-.pl-container:hover .pl-text {
-    transform: translateX(0.5rem);
-    transition: transform var(--text-anim-duration);
-}
-
-.pl-text {
-    /* Doing this so the pseudo element is positioned relative to this */
-    /* Also so it inherits the height from this */
-    position: relative;
-    transition: transform 0.2s;
-}
-
-.pl-text::after {
-    /* Normal styling stuff */
-    min-width: 110%;
-    padding: 0.3rem 0.5rem 0.5rem 0.5rem;
-    margin-top: 0.3rem;
-    border-top-right-radius: 0.7rem;
-    border-bottom-right-radius: 0.7rem;
-
-    /* Magic animation styling stuff */
-    height: 100%;
-    display: block;
-    content: "";
-    position: absolute;
-    top: 0;
-    z-index: -1;
-
-    background-color: #ff0033;
-
-    /* transform: translateX(-110%); */
-    transform: translateX(calc(-0.5rem - 110%));
-    transition: transform var(--text-anim-return);
-    will-change: transform;
-}
-.pl-container:hover .pl-text::after {
-    /* I don't even know how to explain all of the weird math i did here it's just taking into account the sizes of the elements and doing some insanity */
-    /* This is all so it lines up when the thumbnail is scaled up btw */
-    transform: translateX(calc(-1rem - 10% + (0.05 * 90%) / 2));
-    transition: transform var(--text-anim-duration);
-}
-
-.thumb {
-    transition: transform var(--text-anim-duration);
-}
-.pl-container:hover .thumb {
-    transform: scale(1.05);
-    transition: transform var(--text-anim-duration);
+.thumb:hover {
+    background-color: rgb(255 255 255 / 50%);
+    background-blend-mode: screen;
+    transition: background-color 0.1s;
 }
 </style>
