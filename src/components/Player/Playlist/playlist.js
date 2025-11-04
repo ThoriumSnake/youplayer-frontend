@@ -8,7 +8,6 @@ import { getRandomInt } from "@/utils/math";
 export {
     rawVideos,
     sortedVideos,
-    playlistLoaded,
     currentVideo,
     shuffleOn,
     selectedSort,
@@ -21,7 +20,6 @@ export {
 //-------------State-------------
 let rawVideos = shallowRef([]);
 let sortedVideos = shallowRef([]);
-let playlistLoaded = ref(false);
 
 let currentVideo = ref(null);
 let currentIndexSorted = 0;
@@ -102,7 +100,6 @@ watch(
             //NOTE: After the playlist is fetched, the watcher for sorting the playlist is triggered, otherwise sortedVideos is empty. Alternative would be to run sortPlaylist right here, but that would sort the playlist twice.
 
             setStateFromCurrentIndex();
-            playlistLoaded.value = true;
             player.cueVideoById(currentId);
         }
     },
