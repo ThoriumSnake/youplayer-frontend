@@ -2,11 +2,11 @@
 
 const SERVER_URL = import.meta.env.VITE_SERVER_URL;
 
-export async function getPlaylist(id) {
+export async function getPlaylist(id, abortSignal) {
     let request;
 
     try {
-        request = await fetch(`${SERVER_URL}/playlist/${id}`);
+        request = await fetch(`${SERVER_URL}/playlist/${id}`, { signal: abortSignal });
         if (request.ok) return await request.json();
         throw new Error(`Playlist items request returned ${request.status} ${request.statusText}`);
     } catch (error) {

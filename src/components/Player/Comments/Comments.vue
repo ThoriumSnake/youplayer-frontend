@@ -8,7 +8,7 @@ import {
     comments,
     canGetContinuation,
     loadContinuation,
-} from "@/services/commentssocket";
+} from "@/services/comments-socket";
 import { currentVideo } from "../Playlist/playlist";
 
 //Open new socket for comments when video changes

@@ -1,8 +1,8 @@
 import { ref, shallowRef, watch } from "vue";
 
-import { player, playerState, playerReady } from "@/services/youtubeplayer";
-import { sortList } from "@/services/listsorter";
-import * as requests from "@/services/youtuberequests";
+import { player, playerState, playerReady } from "@/services/youtube-player";
+import { sortList } from "@/services/list-sorter";
+import * as requests from "@/services/youtube-requests";
 import { getRandomInt } from "@/utils/math";
 
 export {
