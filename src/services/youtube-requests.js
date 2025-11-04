@@ -6,17 +6,25 @@ export async function getPlaylist(id, abortSignal) {
     let request;
 
     try {
-        request = await fetch(`${SERVER_URL}/playlist/${id}`, { signal: abortSignal });
+        if (abortSignal)
+            request = await fetch(`${SERVER_URL}/playlist/${id}`, { signal: abortSignal });
+        else request = await fetch(`${SERVER_URL}/playlist/${id}`);
+
         if (request.ok) return await request.json();
+
         throw new Error(`Playlist items request returned ${request.status} ${request.statusText}`);
     } catch (error) {
         throw error;
     }
 }
 
-export async function getPlaylistInfo(id) {
+export async function getPlaylistInfo(id, abortSignal) {
     try {
-        let request = await fetch(`${SERVER_URL}/playlistinfo/${id}`);
+        let request;
+        if (abortSignal)
+            request = await fetch(`${SERVER_URL}/playlistinfo/${id}`, { signal: abortSignal });
+        else request = await fetch(`${SERVER_URL}/playlistinfo/${id}`);
+
         if (request.ok) return await request.json();
 
         throw new Error(
