@@ -10,9 +10,7 @@ export async function getPlaylist(id, abortSignal) {
         if (request.ok) return await request.json();
         throw new Error(`Playlist items request returned ${request.status} ${request.statusText}`);
     } catch (error) {
-        if (error instanceof TypeError)
-            alert(`The server is not on, genius (Or your internet sucks rn): ${error}`);
-        else throw error;
+        throw error;
     }
 }
 
@@ -25,9 +23,7 @@ export async function getPlaylistInfo(id) {
             `Playlist information request returned ${request.status} ${request.statusText}`,
         );
     } catch (error) {
-        if (error instanceof TypeError)
-            alert(`The server is not on, genius (Or your internet sucks rn): ${error}`);
-        else throw error;
+        throw error;
     }
 }
 
