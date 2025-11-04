@@ -15,6 +15,9 @@ var server = http.createServer(app);
 const wss = new WebSocketServer({ server });
 export { app, server };
 
+import { randomUUID } from "crypto";
+let commentClients = new Map();
+
 const corsOptions = {
     origin: "http://localhost:5173", // Allow only this origin
     methods: "GET,POST",
@@ -74,6 +77,8 @@ app.get("/playlistinfo/:id", async (request, response) => {
         throw error;
     }
 
+    let info = playlist.info;
+    info.id = id;
     response.json(playlist.info);
 });
 
@@ -113,14 +118,50 @@ app.get("/comments_next", async (request, response) => {
 });
 
 wss.on("connection", (ws) => {
-    console.log("Client connected via WebSocket!");
-
-    ws.send("Welcome! You’re connected through WebSocket 🧠");
+    let clientId = randomUUID();
+    commentClients.set(clientId, { ws: ws, comments: {} });
+    console.log(`Client ${clientId} connected via WebSocket!`);
 
     ws.on("message", (msg) => {
-        console.log("Received:", msg.toString());
-        ws.send(`Echo: ${msg}`);
+        let data = JSON.parse(msg);
+        console.log(`${clientId} message`);
+
+        if (data.event === "initial_comments") {
+            let id = data.videoId;
+            let sortBy = data.sortBy;
+            youtube.getComments(id, sortBy).then((comments) => {
+                let response = {};
+                response.event = "initial_comments";
+                response.comments = comments;
+                response.hasContinuation = comments.has_continuation;
+                ws.send(JSON.stringify(response));
+
+                commentClients.set(clientId, { ws: ws, comments: comments });
+
+                console.log(`${clientId} comments`);
+            });
+        }
+
+        if (data.event === "continuation_comments") {
+            let comments = commentClients.get(clientId).comments;
+
+            if (!comments.has_continuation) return;
+            comments.getContinuation().then((continuation) => {
+                let response = {};
+                response.event = "continuation_comments";
+                response.comments = continuation;
+                response.hasContinuation = continuation.has_continuation;
+                ws.send(JSON.stringify(response));
+
+                commentClients.set(clientId, { ws: ws, comments: continuation });
+
+                console.log(`${clientId} continuation`);
+            });
+        }
     });
 
-    ws.on("close", () => console.log("Client disconnected"));
+    ws.on("close", () => {
+        console.log(`Client ${clientId} disconnected`);
+        commentClients.delete(clientId);
+    });
 });
