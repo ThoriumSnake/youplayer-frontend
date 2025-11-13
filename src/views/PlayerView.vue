@@ -35,16 +35,11 @@ let videoMode = ref(true);
 }
 
 .player-cont {
-    display: flex;
-    flex-direction: column;
+    height: 100vh;
     overflow: scroll;
 }
 
 .frame-cont {
-    /* display: flex; */
-    /* flex-direction: column; */
-    /* width: 100%; */
-    /**/
-    /* justify-content: space-between; */
+    padding: 2rem;
 }
 </style>
