@@ -5,9 +5,16 @@ import { ref } from "vue";
 export let comments = ref([]);
 export let commentsHeader = ref({});
 
+export let unavailable = ref(false);
 export let canGetContinuation = false;
 
 const socket = io(SERVER_URL, { retries: 3, ackTimeout: 10000, reconnectionDelay: 5000 });
+
+const errorTypes = Object.freeze({
+    NO_CONTENT: 0,
+    COMMENTS_OBJECT_FAILURE: 1,
+    CONTINUATION_FAILURE: 2,
+});
 
 socket.on("connect", () => {
     console.log(socket.id);
@@ -29,10 +36,16 @@ socket.on("continuation_comments", (response) => {
     canGetContinuation = data.has_continuation;
 });
 
+socket.on("comments_error", (response) => {
+    console.error(response);
+    if (response.code === errorTypes.NO_CONTENT) unavailable.value = true;
+});
+
 export function updateComments(videoId, sortBy) {
     canGetContinuation = false;
     comments.value = [];
     commentsHeader.value = {};
+    unavailable.value = false;
 
     socket.emit("initial_comments", videoId, sortBy);
 }

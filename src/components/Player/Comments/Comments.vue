@@ -2,7 +2,12 @@
 import { ref, watch } from "vue";
 
 import { currentVideo } from "../Playlist/playlist";
-import { updateComments, getContinuation, comments } from "@/services/comments";
+import {
+    updateComments,
+    getContinuation,
+    comments,
+    unavailable,
+} from "@/services/comments";
 
 watch(currentVideo, (newVideo) => {
     updateComments(newVideo.id, "TOP_COMMENTS");
@@ -12,6 +17,7 @@ watch(currentVideo, (newVideo) => {
 
 <template>
     <ul class="comment-container">
+        <h2 v-if="unavailable">Comments for this video are disabled or unavailable.</h2>
         <li
             class="comment-cont"
             v-for="comment_holder in comments"
