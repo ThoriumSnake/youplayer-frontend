@@ -52,7 +52,7 @@ export function updateComments(videoId, sortBy) {
     unavailable.value = false;
     commentsEmpty.value = false;
 
-    socket.emit("initial_comments", videoId, sortBy);
+    socket.emit("request_comments", videoId, sortBy);
 }
 
 export function getContinuation() {
