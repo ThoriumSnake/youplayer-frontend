@@ -4,6 +4,7 @@ import { ref } from "vue";
 
 export let comments = ref([]);
 export let commentsHeader = ref({});
+export let commentsEmpty = ref(false);
 
 export let unavailable = ref(false);
 export let canGetContinuation = false;
@@ -22,9 +23,12 @@ socket.on("connect", () => {
 
 socket.on("initial_comments", (response, acknowledgement) => {
     console.log(response);
-    comments.value = response.contents;
-    commentsHeader.value = response.header;
-
+    commentsEmpty.value = true;
+    if (response.contents.length > 0) {
+        comments.value = response.contents;
+        commentsHeader.value = response.header;
+        commentsEmpty.value = false;
+    }
     canGetContinuation = response.has_continuation;
 
     acknowledgement();
@@ -46,6 +50,7 @@ export function updateComments(videoId, sortBy) {
     comments.value = [];
     commentsHeader.value = {};
     unavailable.value = false;
+    commentsEmpty.value = false;
 
     socket.emit("initial_comments", videoId, sortBy);
 }
