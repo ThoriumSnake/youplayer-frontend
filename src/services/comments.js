@@ -9,6 +9,7 @@ export let commentsEmpty = ref(false);
 export let unavailable = ref(false);
 export let canGetContinuation = false;
 
+//NOTE  Because of retry ALL emits from the client must be acknowledged by the server
 const socket = io(SERVER_URL, { retries: 3, ackTimeout: 10000, reconnectionDelay: 5000 });
 
 const errorTypes = Object.freeze({
