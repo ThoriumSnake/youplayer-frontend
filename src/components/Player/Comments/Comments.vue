@@ -7,6 +7,7 @@ import {
     getContinuation,
     comments,
     unavailable,
+    canGetContinuation,
     commentsEmpty,
 } from "@/services/comments";
 
@@ -33,7 +34,9 @@ watch(currentVideo, (newVideo) => {
             </article>
         </li>
 
-        <button @click="loadContinuation">Load more comments</button>
+        <button @click="loadContinuation" :disabled="!canGetContinuation">
+            Load more comments
+        </button>
     </ul>
 </template>
 
