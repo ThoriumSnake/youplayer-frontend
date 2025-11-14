@@ -74,7 +74,7 @@ app.get("/playlistinfo/:id", async (request, response) => {
     } catch (error) {
         console.log(error);
         if (error instanceof InnertubeError) {
-            if (error.info.text.text === "The playlist does not exist.") {
+            if (error.message === "The playlist does not exist.") {
                 response.status(500).send("The playlist does not exist or is private.");
                 throw error;
             }
