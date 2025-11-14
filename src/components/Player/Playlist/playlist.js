@@ -22,6 +22,7 @@ let rawVideos = shallowRef([]);
 let sortedVideos = shallowRef([]);
 
 let currentVideo = ref(null);
+let currentPlaylistId = null;
 let currentIndexSorted = 0;
 let currentId = null;
 
@@ -56,20 +57,27 @@ function setStateFromCurrentIndex() {
 //-------------Player-------------
 export async function changePlaylist(id) {
     await fetchPlaylist(id);
+
+    //Doing this in case you cancelled changing playlists by clicking back to the one you already were on
+    if (id === currentPlaylistId) return;
     sortPlaylist();
     resetPlaylist();
+    currentPlaylistId = id;
     player.cueVideoById(currentId);
 }
 
 async function fetchPlaylist(id) {
     if (!id) id = "PL-6C7uDhRJrcCoLEeL5ykSHXKN3SW34vK";
 
-    //NOTE  The idea is to check if this function has been run at least once
+    //NOTE  The idea is to check if the function has been run before and wasn't finished
     if (!playlistLoaded && playlistAbortController) {
         playlistAbortController.abort();
         playlistLoaded = false;
         playlistAbortController = null;
+        //Doing this in case you cancelled changing playlists by clicking back to the one you already were on
+        if (id === currentPlaylistId) return;
     }
+
     playlistAbortController = new AbortController();
     playlistLoaded = false;
 
