@@ -34,9 +34,7 @@ watch(currentVideo, (newVideo) => {
             </article>
         </li>
 
-        <button @click="loadContinuation" :disabled="!canGetContinuation">
-            Load more comments
-        </button>
+        <button @click="getContinuation" :disabled="!canGetContinuation">Load more comments</button>
     </ul>
 </template>
 

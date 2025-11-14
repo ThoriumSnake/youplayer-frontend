@@ -30,15 +30,16 @@ socket.on("initial_comments", (response, acknowledgement) => {
         commentsHeader.value = response.header;
         commentsEmpty.value = false;
     }
-    canGetContinuation = response.has_continuation;
+    canGetContinuation = response.hasContinuation;
 
     acknowledgement();
 });
 
-socket.on("continuation_comments", (response) => {
+socket.on("continuation_comments", (response, acknowledgement) => {
     console.log(response);
     comments.value = comments.value.concat(response.contents);
-    canGetContinuation = data.has_continuation;
+    canGetContinuation = response.hasContinuation;
+    acknowledgement();
 });
 
 socket.on("comments_error", (response) => {
@@ -57,5 +58,5 @@ export function updateComments(videoId, sortBy) {
 }
 
 export function getContinuation() {
-    if (canGetContinuation) socket.emit("continuation_comments");
+    if (canGetContinuation) socket.emit("request_continuation");
 }
