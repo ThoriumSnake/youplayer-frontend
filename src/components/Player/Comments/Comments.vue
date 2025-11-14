@@ -21,6 +21,7 @@ watch(currentVideo, (newVideo) => {
     <ul class="comment-container">
         <h2 v-if="unavailable">Comments for this video are disabled or unavailable.</h2>
         <h2 v-if="commentsEmpty">No comments</h2>
+        <h2 v-if="comments.length > 0">{{ comments.length }} Comments</h2>
         <li
             class="comment-cont"
             v-for="comment_holder in comments"
