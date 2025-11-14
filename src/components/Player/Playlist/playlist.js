@@ -56,6 +56,7 @@ function setStateFromCurrentIndex() {
 //-------------Player-------------
 export async function changePlaylist(id) {
     await fetchPlaylist(id);
+    sortPlaylist();
     resetPlaylist();
     player.cueVideoById(currentId);
 }
@@ -127,6 +128,7 @@ watch(
             console.log(rawVideos.value);
             //NOTE: After the playlist is fetched, the watcher for sorting the playlist is triggered, otherwise sortedVideos is empty. Alternative would be to run sortPlaylist right here, but that would sort the playlist twice.
 
+            sortPlaylist();
             setStateFromCurrentIndex();
             player.cueVideoById(currentId);
         }
@@ -185,6 +187,6 @@ function randomizeList() {
     console.log(`index: ${currentIndexSorted}`);
 }
 
-watch([selectedSort, rawVideos], () => {
+watch([selectedSort], () => {
     sortPlaylist();
 });
