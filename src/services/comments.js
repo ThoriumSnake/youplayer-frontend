@@ -1,3 +1,4 @@
+/*NOTE  I have no idea why, but it seems the API only lets you get a limited amount of comments from each video. If you go on youtube and count how many comments there actually are on the page, it'll match what you get from the API. So this is a youtube thing that they do for some reason. Maybe the YT Data API doesn't do this, idk. Could be some sort of rate limiting type thing.*/
 const SERVER_URL = import.meta.env.VITE_SERVER_URL;
 import { io } from "https://cdn.socket.io/4.8.1/socket.io.esm.min.js";
 import { ref } from "vue";
