@@ -69,7 +69,6 @@ async function fetchPlaylist(id) {
         playlistAbortController.abort();
         playlistLoaded = false;
         playlistAbortController = null;
-        return;
     }
     playlistAbortController = new AbortController();
     playlistLoaded = false;
