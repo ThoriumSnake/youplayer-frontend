@@ -3,6 +3,7 @@ import FlowbitePlusOutline from "~icons/flowbite/plus-outline?width=24px&height=
 import Popup from "../Popup/Popup.vue";
 
 import { getPlaylistInfo } from "@/services/youtube-requests";
+import { changePlaylist } from "../Player/Playlist/playlist";
 import { ref } from "vue";
 
 let open = ref(false);
@@ -80,7 +81,12 @@ function isValidUrl() {
         </Popup>
 
         <ul class="playlists">
-            <li class="pl-container" v-for="playlist in playlistsInfo" :key="playlist.id">
+            <li
+                class="pl-container"
+                v-for="playlist in playlistsInfo"
+                :key="playlist.id"
+                @click="changePlaylist(playlist.id)"
+            >
                 <!-- Using template to skip rendering if the playlist's promise isn't done yet -->
                 <template v-if="playlist.data">
                     <div

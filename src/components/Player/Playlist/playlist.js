@@ -35,6 +35,9 @@ const LoopState = Object.freeze({
 });
 let loopState = ref(LoopState.NoLoop);
 
+let playlistAbortController = null;
+let playlistLoaded = false;
+
 //Im searching for the index instead of returning it from the videoList because the videoList uses searchedVideos, so the index returned would be wrong
 //NOTE: If for some reason this really needs to be optimized then you can include the original index within the element itself
 function setStateFromCurrentId() {
@@ -51,12 +54,37 @@ function setStateFromCurrentIndex() {
 }
 
 //-------------Player-------------
-async function fetchPlaylist() {
-    let url = "https://www.youtube.com/playlist?list=PLsKRNKqgtnEJ8dCTLquwaEwvv1xyyWmVL";
-    let id = new URL(url).searchParams.get("list");
+export async function changePlaylist(id) {
+    await fetchPlaylist(id);
+    resetPlaylist();
+    player.cueVideoById(currentId);
+}
 
-    let info = await requests.getPlaylistInfo(id);
-    rawVideos.value = await requests.getPlaylist(id);
+async function fetchPlaylist(id) {
+    if (!id) id = "PL-6C7uDhRJrcCoLEeL5ykSHXKN3SW34vK";
+
+    //NOTE  The idea is to check if this function has been run at least once
+    if (!playlistLoaded && playlistAbortController) {
+        playlistAbortController.abort();
+        playlistLoaded = false;
+        playlistAbortController = null;
+        return;
+    }
+    playlistAbortController = new AbortController();
+    playlistLoaded = false;
+
+    let info = await requests.getPlaylistInfo(id, playlistAbortController.signal);
+    rawVideos.value = await requests.getPlaylist(id, playlistAbortController.signal);
+
+    playlistLoaded = true;
+    playlistAbortController = null;
+}
+function resetPlaylist() {
+    currentVideo.value = null;
+    currentIndexSorted = 0;
+    currentId = null;
+
+    setStateFromCurrentIndex();
 }
 
 function playCurrentIndex() {
