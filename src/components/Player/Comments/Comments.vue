@@ -6,9 +6,9 @@ import {
     updateComments,
     getContinuation,
     comments,
+    commentsHeader,
     unavailable,
     canGetContinuation,
-    commentsEmpty,
 } from "@/services/comments";
 
 watch(currentVideo, (newVideo) => {
@@ -20,8 +20,7 @@ watch(currentVideo, (newVideo) => {
 <template>
     <ul class="comment-container">
         <h2 v-if="unavailable">Comments for this video are disabled or unavailable.</h2>
-        <h2 v-if="commentsEmpty">No comments</h2>
-        <h2 v-if="comments.length > 0">{{ comments.length }} Comments</h2>
+        <h2 v-if="commentsHeader.count">{{ commentsHeader.count.text }}</h2>
         <li
             class="comment-cont"
             v-for="comment_holder in comments"
