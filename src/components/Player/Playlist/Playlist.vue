@@ -12,7 +12,7 @@ import {
     randomizeList,
     shuffleOn,
     loopState,
-} from "./playlist";
+} from "@/services/playlist";
 
 //-------------UI Vars-------------
 let searchText = ref("");

@@ -1,7 +1,7 @@
 <script setup>
 import { ref, watch } from "vue";
 
-import { currentVideo } from "../Playlist/playlist";
+import { currentVideo } from "@/services/playlist";
 import {
     updateComments,
     getContinuation,
