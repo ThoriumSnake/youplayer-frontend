@@ -23,21 +23,32 @@ socket.on("connect", () => {
     console.log(socket.id);
 });
 
-socket.on("initial_comments", (response, acknowledgement) => {
-    console.log(response);
-    comments.value = response.contents;
-    commentsHeader.value = response.header;
-    canGetContinuation = response.hasContinuation;
+//These are just the socket events, I put them inside functions so they're awaitable. That makes them easier to test and slightly less prone to failure
+function addListenerInitalComments(resolve) {
+    socket.on("initial_comments", (response, acknowledgement) => {
+        console.log(response);
+        comments.value = response.contents;
+        commentsHeader.value = response.header;
+        canGetContinuation = response.hasContinuation;
 
-    acknowledgement();
-});
+        acknowledgement();
+        resolve();
+        //Do this or the event will be handled multiple times
+        socket.off("initial_comments");
+    });
+}
 
-socket.on("continuation_comments", (response, acknowledgement) => {
-    console.log(response);
-    comments.value = comments.value.concat(response.contents);
-    canGetContinuation = response.hasContinuation;
-    acknowledgement();
-});
+function addListenerContinuationComments(resolve) {
+    socket.on("continuation_comments", (response, acknowledgement) => {
+        console.log(response);
+        comments.value = comments.value.concat(response.contents);
+        canGetContinuation = response.hasContinuation;
+        acknowledgement();
+        resolve();
+        //Do this or the event will be handled multiple times
+        socket.off("continuation_comments");
+    });
+}
 
 socket.on("comments_error", (response) => {
     console.error(response);
@@ -51,8 +62,18 @@ export function updateComments(videoId, sortBy) {
     unavailable.value = false;
 
     socket.emit("request_comments", videoId, sortBy);
+
+    return new Promise((resolve) => {
+        addListenerInitalComments(resolve);
+    });
 }
 
 export function getContinuation() {
-    if (canGetContinuation) socket.emit("request_continuation");
+    if (canGetContinuation) {
+        socket.emit("request_continuation");
+
+        return new Promise((resolve) => {
+            addListenerContinuationComments(resolve);
+        });
+    }
 }
