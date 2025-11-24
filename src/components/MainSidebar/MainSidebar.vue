@@ -2,7 +2,7 @@
 import FlowbitePlusOutline from "~icons/flowbite/plus-outline?width=24px&height=24px";
 import Popup from "../Popup/Popup.vue";
 
-import { getPlaylistInfo } from "@/services/youtube-requests";
+import { getPlaylistInfo } from "@/services/playlist-requests";
 import { changePlaylist } from "@/services/playlist";
 import { ref } from "vue";
 

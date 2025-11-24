@@ -2,7 +2,7 @@ import { ref, shallowRef, watch } from "vue";
 
 import { player, playerState, playerReady } from "@/services/youtube-player";
 import { sortList } from "@/services/list-sorter";
-import * as requests from "@/services/youtube-requests";
+import * as requests from "@/services/playlist-requests";
 import { getRandomInt } from "@/utils/math";
 
 export {
