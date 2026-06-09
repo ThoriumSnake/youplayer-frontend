@@ -42,7 +42,9 @@ let playlistLoaded = false;
 //Im searching for the index instead of returning it from the videoList because the videoList uses searchedVideos, so the index returned would be wrong
 //NOTE: If for some reason this really needs to be optimized then you can include the original index within the element itself
 function setStateFromCurrentId() {
-    currentIndexSorted = sortedVideos.value.findIndex((el) => el.id === currentId);
+    currentIndexSorted = sortedVideos.value.findIndex(
+        (el) => el.id === currentId,
+    );
     currentIndexSorted = currentIndexSorted < 0 ? 0 : currentIndexSorted;
 
     currentVideo.value = sortedVideos.value[currentIndexSorted];
@@ -81,8 +83,14 @@ async function fetchPlaylist(id) {
     playlistAbortController = new AbortController();
     playlistLoaded = false;
 
-    let info = await requests.getPlaylistInfo(id, playlistAbortController.signal);
-    rawVideos.value = await requests.getPlaylist(id, playlistAbortController.signal);
+    let info = await requests.getPlaylistInfo(
+        id,
+        playlistAbortController.signal,
+    );
+    rawVideos.value = await requests.getPlaylist(
+        id,
+        playlistAbortController.signal,
+    );
 
     playlistLoaded = true;
     playlistAbortController = null;
@@ -100,20 +108,26 @@ function playCurrentIndex() {
 }
 
 function playNext() {
-    if (shuffleOn.value) currentIndexSorted = getRandomInt(0, rawVideos.value.length - 1);
+    if (shuffleOn.value)
+        currentIndexSorted = getRandomInt(0, rawVideos.value.length - 1);
     else
         currentIndexSorted =
-            currentIndexSorted + 1 < rawVideos.value.length ? currentIndexSorted + 1 : 0;
+            currentIndexSorted + 1 < rawVideos.value.length
+                ? currentIndexSorted + 1
+                : 0;
 
     setStateFromCurrentIndex();
     playCurrentIndex();
 }
 
 function playPrev() {
-    if (shuffleOn.value) currentIndexSorted = getRandomInt(0, rawVideos.value.length - 1);
+    if (shuffleOn.value)
+        currentIndexSorted = getRandomInt(0, rawVideos.value.length - 1);
     else
         currentIndexSorted =
-            currentIndexSorted - 1 >= 0 ? currentIndexSorted - 1 : rawVideos.value.length - 1;
+            currentIndexSorted - 1 >= 0
+                ? currentIndexSorted - 1
+                : rawVideos.value.length - 1;
 
     setStateFromCurrentIndex();
     playCurrentIndex();
@@ -161,7 +175,10 @@ watch(playerState, (state) => {
 
     let newIndex = currentIndexSorted + 1;
 
-    if (newIndex >= rawVideos.value.length && loopState.value === LoopState.LoopPLaylist) {
+    if (
+        newIndex >= rawVideos.value.length &&
+        loopState.value === LoopState.LoopPLaylist
+    ) {
         currentIndexSorted = 0;
         setStateFromCurrentIndex();
         playCurrentIndex();
