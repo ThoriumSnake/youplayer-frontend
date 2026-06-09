@@ -49,7 +49,9 @@ app.get("/playlist/:id", async (request, response) => {
     let items = playlist.items;
 
     //Checking for first continuation
-    let continuation = playlist.has_continuation ? await playlist.getContinuation() : null;
+    let continuation = playlist.has_continuation
+        ? await playlist.getContinuation()
+        : null;
     if (continuation != null) {
         items = items.concat(continuation.items);
 
@@ -75,7 +77,9 @@ app.get("/playlistinfo/:id", async (request, response) => {
         console.log(error);
         if (error instanceof InnertubeError) {
             if (error.message === "The playlist does not exist.") {
-                response.status(500).send("The playlist does not exist or is private.");
+                response
+                    .status(500)
+                    .send("The playlist does not exist or is private.");
                 throw error;
             }
         }
@@ -105,7 +109,10 @@ io.on("connection", async (socket) => {
             console.log(videoId);
             let comments = await youtube.getComments(videoId, sortBy);
             comments.hasContinuation = comments.has_continuation;
-            let responses = await socket.emitWithAck("initial_comments", comments);
+            let responses = await socket.emitWithAck(
+                "initial_comments",
+                comments,
+            );
 
             socket.data.comments = comments;
             retry_ack();
@@ -113,7 +120,8 @@ io.on("connection", async (socket) => {
             retry_ack();
             console.log(error);
             if (!(error instanceof InnertubeError)) return;
-            if (error.message !== "Comments page did not have any content.") return;
+            if (error.message !== "Comments page did not have any content.")
+                return;
 
             socket.emit("comments_error", { code: 0, name: "NO_CONTENT" });
         }
@@ -128,17 +136,31 @@ io.on("connection", async (socket) => {
                     comments.contents[0].comment.comment_id,
             );
             if (!comments)
-                socket.emit("comments_error", { code: 1, name: "COMMENTS_OBJECT_FAILURE" });
+                socket.emit("comments_error", {
+                    code: 1,
+                    name: "COMMENTS_OBJECT_FAILURE",
+                });
 
             if (comments.has_continuation) {
                 let continuation = await comments.getContinuation();
                 continuation.hasContinuation = continuation.has_continuation;
-                let responses = await socket.emitWithAck("continuation_comments", continuation);
+                let responses = await socket.emitWithAck(
+                    "continuation_comments",
+                    continuation,
+                );
 
-                console.log(`Before: ${socket.data.comments.contents[0].comment.comment_id}`);
+                console.log(
+                    `Before: ${socket.data.comments.contents[0].comment.comment_id}`,
+                );
                 socket.data.comments = continuation;
-                console.log(`After: ${socket.data.comments.contents[0].comment.comment_id}`);
-            } else socket.emit("comments_error", { code: 2, name: "CONTINUATION_FAILURE" });
+                console.log(
+                    `After: ${socket.data.comments.contents[0].comment.comment_id}`,
+                );
+            } else
+                socket.emit("comments_error", {
+                    code: 2,
+                    name: "CONTINUATION_FAILURE",
+                });
         } catch (error) {
             console.log(error);
         }
