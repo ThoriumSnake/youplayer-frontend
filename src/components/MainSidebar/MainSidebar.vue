@@ -1,4 +1,9 @@
 <script setup>
+//TODO  weird bug where playlists are out of order?? seems like the parsed localstorage array is
+//not in order for some reason
+//TODO Do that socket thing but with the playlist lol
+//TODO Add an error when the playlist doesn't exist or is private
+
 import FlowbitePlusOutline from "~icons/flowbite/plus-outline?width=24px&height=24px";
 import Popup from "../Popup/Popup.vue";
 

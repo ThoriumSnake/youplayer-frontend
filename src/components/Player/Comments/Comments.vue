@@ -1,4 +1,9 @@
 <script setup>
+//TODO  Get comment replies
+//TODO  Auto load continuation on scroll
+//TODO  Get likes, profile, etc and style comments
+
+//TODO  Test: E2E test with video item. Check if specific videos all return comments and comments are unique
 import { ref, watch } from "vue";
 
 import { currentVideo } from "@/services/playlist";
@@ -12,8 +17,8 @@ import {
 } from "@/services/comments";
 
 watch(currentVideo, (newVideo) => {
+    console.log(newVideo);
     updateComments(newVideo.id, "TOP_COMMENTS");
-    console.log(comments);
 });
 </script>
 
