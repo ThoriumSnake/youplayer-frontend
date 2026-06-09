@@ -44,6 +44,7 @@ app.get("/video/:id", async (request, response) => {
 
 app.get("/playlist/:id", async (request, response) => {
     let id = request.params.id;
+    //TODO  Handle inaccessible playlists like youtube mixes
     let playlist = await youtube.getPlaylist(id);
 
     let items = playlist.items;
@@ -72,9 +73,11 @@ app.get("/playlistinfo/:id", async (request, response) => {
     let playlist;
     try {
         id = request.params.id;
+        console.log(`Playlist id: ${id}`);
         playlist = await youtube.getPlaylist(id);
     } catch (error) {
         console.log(error);
+        //TODO  Handle inaccessible playlists like youtube mixes
         if (error instanceof InnertubeError) {
             if (error.message === "The playlist does not exist.") {
                 response
@@ -91,12 +94,15 @@ app.get("/playlistinfo/:id", async (request, response) => {
     response.json(playlist.info);
 });
 
+//TODO Add reconnects
+//TODO  Add disconnect removal of stuff
+//TODO  Add acknowledment when comments or continuations are sent to that the state remains synced with the client (update commentClients after acknowledge)
 
 io.on("connection", async (socket) => {
     //NOTE Do not remove this or the connection state recovery will break. The reason this is necessary is because the server must send at least one event to recover the state. As far as I know the data can be anything
     //https://socket.io/docs/v4/connection-state-recovery (Toward the bottom)
     socket.emit("ping", new Date().toISOString());
-    console.log(`Client ${socket.id} connected via WebSocket!`);
+    console.log(`Client ${socket.id} connected via Socket.IO!`);
 
     if (socket.recovered) {
         console.log(`Socket ${socket.id} recovered`);
