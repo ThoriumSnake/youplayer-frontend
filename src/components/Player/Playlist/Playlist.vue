@@ -7,7 +7,7 @@ import fuzzysort from "fuzzysort";
 
 import {
     sortedVideos,
-    selectedSort,
+    sortType,
     changeVideo,
     randomizeList,
     shuffleOn,
@@ -51,7 +51,7 @@ const searchedVideos = computed(() => {
     <div id="container">
         <!-- NOTE For future reference, styles don't cascade when scoped, but you can still style the root element of child components (but must use ID or Class for some reason) -->
         <PlaylistControls
-            v-model:selected-sort="selectedSort"
+            v-model:selected-sort="sortType"
             v-model:shuffle-on="shuffleOn"
             v-model:search-text="searchText"
             v-model:loop-state="loopState"

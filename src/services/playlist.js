@@ -10,7 +10,7 @@ export {
     sortedVideos,
     currentVideo,
     shuffleOn,
-    selectedSort,
+    sortType,
     loopState,
     changeVideo,
     playNext,
@@ -27,7 +27,7 @@ let currentIndexSorted = 0;
 let currentId = null;
 
 let shuffleOn = ref(false);
-let selectedSort = ref("default");
+let sortType = ref("default");
 
 const LoopState = Object.freeze({
     NoLoop: 0,
@@ -198,7 +198,7 @@ watch(playerState, (state) => {
 
 //-------------Sorting-------------
 function sortPlaylist() {
-    sortedVideos.value = sortList(selectedSort.value, rawVideos.value);
+    sortedVideos.value = sortList(sortType.value, rawVideos.value);
     setStateFromCurrentId();
     console.log(`id: ${currentId}`);
     console.log(`index: ${currentIndexSorted}`);
@@ -211,6 +211,6 @@ function randomizeList() {
     console.log(`index: ${currentIndexSorted}`);
 }
 
-watch([selectedSort], () => {
+watch([sortType], () => {
     sortPlaylist();
 });
