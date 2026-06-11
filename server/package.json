@@ -1,0 +1,31 @@
+{
+	"name": "yp-api-innertube",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"preinstall": "npx only-allow pnpm",
+		"start": "nodemon ./bin/www"
+	},
+	"dependencies": {
+		"cors": "^2.8.6",
+		"express": "4.22.1",
+		"express-async-errors": "^3.1.1",
+		"nodemon": "^3.1.14",
+		"socket.io": "^4.8.3",
+		"youtubei.js": "^17.0.1"
+	},
+	"devDependencies": {
+		"@eslint/js": "^9.39.4",
+		"@eslint/json": "^0.14.0",
+		"debug": "^4.4.3",
+		"dotenv": "^17.4.2",
+		"eslint": "^9.39.4",
+		"globals": "^16.5.0",
+		"prettier": "3.7.3"
+	},
+	"optionalDependencies": {
+		"bufferutil": "^4.1.0",
+		"utf-8-validate": "^6.0.6"
+	}
+}

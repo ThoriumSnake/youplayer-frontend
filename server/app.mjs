@@ -1,0 +1,179 @@
+import { Innertube, UniversalCache } from "youtubei.js";
+//NOTE  Need this import for missing playlists, comments, etc errors to work
+import { InnertubeError } from "./node_modules/youtubei.js/dist/src/utils/Utils.js";
+import "express-async-errors";
+import cors from "cors";
+
+import express from "express";
+import http from "http";
+import { Server as ioServer } from "socket.io";
+
+// import { Log } from "youtubei.js";
+// Log.setLevel(Log.Level.DEBUG);
+
+const corsOptions = {
+    origin: "http://localhost:5173", // Allow only this origin
+    methods: "GET,POST",
+};
+
+const app = express();
+var server = http.createServer(app);
+const io = new ioServer(server, {
+    cors: corsOptions,
+    connectionStateRecovery: {
+        maxDisconnectionDuration: 2 * 60 * 1000,
+        skipMiddlewares: true,
+    },
+});
+
+export { app, server };
+
+app.use(cors(corsOptions));
+app.use(express.json({ limit: "50mb" })); // for parsing application/json
+app.use(express.urlencoded({ extended: true })); // for parsing application/x-www-form-urlencoded
+
+const youtube = await Innertube.create({ cache: new UniversalCache(false) });
+
+app.get("/video/:id", async (request, response) => {
+    let id = request.params.id;
+    let video = await youtube.getBasicInfo(id);
+    console.log(video);
+
+    response.json(video);
+});
+
+app.get("/playlist/:id", async (request, response) => {
+    let id = request.params.id;
+    //TODO  Handle inaccessible playlists like youtube mixes
+    let playlist = await youtube.getPlaylist(id);
+
+    let items = playlist.items;
+
+    //Checking for first continuation
+    let continuation = playlist.has_continuation
+        ? await playlist.getContinuation()
+        : null;
+    if (continuation != null) {
+        items = items.concat(continuation.items);
+
+        //Checking for subsequent continuations
+        while (continuation.has_continuation) {
+            continuation = await continuation.getContinuation();
+            let contItems = continuation.items;
+            items = items.concat(contItems);
+        }
+    }
+
+    //NOTE - Playlist length may be inconsistent with the actual array of items, as some videos may have been removed by yt or user
+    response.json(items);
+});
+
+app.get("/playlistinfo/:id", async (request, response) => {
+    let id;
+    let playlist;
+    try {
+        id = request.params.id;
+        console.log(`Playlist id: ${id}`);
+        playlist = await youtube.getPlaylist(id);
+    } catch (error) {
+        console.log(error);
+        //TODO  Handle inaccessible playlists like youtube mixes
+        if (error instanceof InnertubeError) {
+            if (error.message === "The playlist does not exist.") {
+                response
+                    .status(500)
+                    .send("The playlist does not exist or is private.");
+                throw error;
+            }
+        }
+        throw error;
+    }
+
+    let info = playlist.info;
+    info.id = id;
+    response.json(playlist.info);
+});
+
+//TODO Add reconnects
+//TODO  Add disconnect removal of stuff
+//TODO  Add acknowledment when comments or continuations are sent to that the state remains synced with the client (update commentClients after acknowledge)
+
+io.on("connection", async (socket) => {
+    //NOTE Do not remove this or the connection state recovery will break. The reason this is necessary is because the server must send at least one event to recover the state. As far as I know the data can be anything
+    //https://socket.io/docs/v4/connection-state-recovery (Toward the bottom)
+    socket.emit("ping", new Date().toISOString());
+    console.log(`Client ${socket.id} connected via Socket.IO!`);
+
+    if (socket.recovered) {
+        console.log(`Socket ${socket.id} recovered`);
+        console.log(socket.data);
+    }
+
+    //NOTE  Because of retry ALL emits from the client must be acknowledged by the server
+    socket.on("request_comments", async (videoId, sortBy, retry_ack) => {
+        try {
+            console.log(videoId);
+            let comments = await youtube.getComments(videoId, sortBy);
+            comments.hasContinuation = comments.has_continuation;
+            let responses = await socket.emitWithAck(
+                "initial_comments",
+                comments,
+            );
+
+            socket.data.comments = comments;
+            retry_ack();
+        } catch (error) {
+            retry_ack();
+            console.log(error);
+            if (!(error instanceof InnertubeError)) return;
+            if (error.message !== "Comments page did not have any content.")
+                return;
+
+            socket.emit("comments_error", { code: 0, name: "NO_CONTENT" });
+        }
+    });
+
+    socket.on("request_continuation", async (retry_ack) => {
+        retry_ack();
+        try {
+            let comments = socket.data.comments;
+            console.log(
+                "Previous continuation first comment ID: " +
+                    comments.contents[0].comment.comment_id,
+            );
+            if (!comments)
+                socket.emit("comments_error", {
+                    code: 1,
+                    name: "COMMENTS_OBJECT_FAILURE",
+                });
+
+            if (comments.has_continuation) {
+                let continuation = await comments.getContinuation();
+                continuation.hasContinuation = continuation.has_continuation;
+                let responses = await socket.emitWithAck(
+                    "continuation_comments",
+                    continuation,
+                );
+
+                console.log(
+                    `Before: ${socket.data.comments.contents[0].comment.comment_id}`,
+                );
+                socket.data.comments = continuation;
+                console.log(
+                    `After: ${socket.data.comments.contents[0].comment.comment_id}`,
+                );
+            } else
+                socket.emit("comments_error", {
+                    code: 2,
+                    name: "CONTINUATION_FAILURE",
+                });
+        } catch (error) {
+            console.log(error);
+        }
+    });
+
+    socket.on("disconnect", (reason) => {
+        console.log(`Client ${socket.id} disconnected`);
+        console.log(reason);
+    });
+});
